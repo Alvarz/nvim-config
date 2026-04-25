@@ -18,6 +18,11 @@ Plug 'Mofiqul/vscode.nvim'
 Plug 'neovim/nvim-lspconfig'
 
 
+Plug 'sindrets/diffview.nvim'
+
+Plug 'numToStr/Comment.nvim'
+
+
 call plug#end()
 
 
@@ -78,7 +83,9 @@ vim.lsp.enable('rust_analyzer')
 vim.lsp.enable('pyright')
 
 
+
 EOF
+
 
 nnoremap <C-n> :NvimTreeToggle<CR>
 autocmd VimEnter * NvimTreeOpen
