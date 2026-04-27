@@ -88,7 +88,7 @@ EOF
 
 
 nnoremap <C-n> :NvimTreeToggle<CR>
-autocmd VimEnter * NvimTreeOpen
+" autocmd VimEnter * NvimTreeOpen this opens the tree by default
 
 " ======== Telescope config =========
 nnoremap <C-p> :Telescope find_files<CR>
