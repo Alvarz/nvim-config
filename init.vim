@@ -15,6 +15,8 @@ Plug 'nvim-treesitter/nvim-treesitter', {'do': ':TSUpdate'}
 
 Plug 'lewis6991/gitsigns.nvim'
 
+Plug 'folke/which-key.nvim'
+
 Plug 'Mofiqul/vscode.nvim'
 
 Plug 'neovim/nvim-lspconfig'
@@ -23,6 +25,8 @@ Plug 'hrsh7th/nvim-cmp'
 Plug 'hrsh7th/cmp-nvim-lsp'
 Plug 'hrsh7th/cmp-buffer'
 Plug 'hrsh7th/cmp-path'
+
+Plug 'windwp/nvim-autopairs'
 
 Plug 'stevearc/conform.nvim'
 
@@ -46,12 +50,128 @@ git = {
 })
 
 vim.keymap.set("n", "<leader>e", ":NvimTreeToggle<CR>")
+vim.keymap.set('n', '<leader>E', '<cmd>NvimTreeFindFile<CR>', { desc = 'Reveal current file in tree' })
 
-require('gitsigns').setup()
 require('vscode').setup({
   transparent = false,
   italic_comments = true,
 })
+
+-- WHICH-KEY CONFIG --
+
+local which_key_ok, which_key = pcall(require, 'which-key')
+
+if which_key_ok then
+  which_key.setup()
+
+  if which_key.show then
+    vim.keymap.set('n', '<leader>?', function()
+      which_key.show({ global = false })
+    end, { desc = 'Show buffer keymaps' })
+  end
+
+  if which_key.add then
+    which_key.add({
+      { '<leader>d', group = 'diff' },
+      { '<leader>f', group = 'find' },
+      { '<leader>h', group = 'git hunks' },
+      { '<leader>l', group = 'lsp' },
+      { '<leader>r', group = 'refactor' },
+    })
+  end
+end
+
+-- TREESITTER CONFIG --
+
+local treesitter_ok, treesitter_configs = pcall(require, 'nvim-treesitter.configs')
+
+if treesitter_ok then
+  treesitter_configs.setup({
+    ensure_installed = {
+      'bash',
+      'graphql',
+      'javascript',
+      'json',
+      'lua',
+      'markdown',
+      'markdown_inline',
+      'python',
+      'rust',
+      'toml',
+      'tsx',
+      'typescript',
+      'vim',
+      'vimdoc',
+      'yaml',
+    },
+    auto_install = true,
+    highlight = { enable = true },
+    indent = { enable = true },
+  })
+end
+
+-- COMMENT CONFIG --
+
+local comment_ok, comment = pcall(require, 'Comment')
+
+if comment_ok then
+  comment.setup()
+end
+
+-- GITSIGNS CONFIG --
+
+local gitsigns_ok, gitsigns = pcall(require, 'gitsigns')
+
+if gitsigns_ok then
+  gitsigns.setup({
+    on_attach = function(bufnr)
+      local gs = package.loaded.gitsigns
+
+      local function map(mode, lhs, rhs, desc)
+        vim.keymap.set(mode, lhs, rhs, { buffer = bufnr, desc = desc })
+      end
+
+      map('n', ']c', function()
+        if vim.wo.diff then
+          vim.cmd.normal({ ']c', bang = true })
+        else
+          gs.nav_hunk('next')
+        end
+      end, 'Next Git hunk')
+
+      map('n', '[c', function()
+        if vim.wo.diff then
+          vim.cmd.normal({ '[c', bang = true })
+        else
+          gs.nav_hunk('prev')
+        end
+      end, 'Previous Git hunk')
+
+      map('n', '<leader>hs', gs.stage_hunk, 'Stage Git hunk')
+      map('n', '<leader>hr', gs.reset_hunk, 'Reset Git hunk')
+      map('v', '<leader>hs', function()
+        gs.stage_hunk({ vim.fn.line('.'), vim.fn.line('v') })
+      end, 'Stage selected Git hunk')
+      map('v', '<leader>hr', function()
+        gs.reset_hunk({ vim.fn.line('.'), vim.fn.line('v') })
+      end, 'Reset selected Git hunk')
+      map('n', '<leader>hS', gs.stage_buffer, 'Stage Git buffer')
+      map('n', '<leader>hR', gs.reset_buffer, 'Reset Git buffer')
+      map('n', '<leader>hp', gs.preview_hunk, 'Preview Git hunk')
+      map('n', '<leader>hb', function()
+        gs.blame_line({ full = true })
+      end, 'Blame current line')
+      map('n', '<leader>ht', gs.toggle_deleted, 'Toggle deleted Git lines')
+    end,
+  })
+end
+
+-- DIFFVIEW CONFIG --
+
+vim.keymap.set('n', '<leader>do', '<cmd>DiffviewOpen<CR>', { desc = 'Open Git diff view' })
+vim.keymap.set('n', '<leader>dc', '<cmd>DiffviewClose<CR>', { desc = 'Close Git diff view' })
+vim.keymap.set('n', '<leader>dh', '<cmd>DiffviewFileHistory %<CR>', { desc = 'Current file history' })
+vim.keymap.set('n', '<leader>dH', '<cmd>DiffviewFileHistory<CR>', { desc = 'Project file history' })
 
 -- TELESCOPE CONFIG --
 
@@ -153,6 +273,24 @@ if cmp_ok then
   })
 end
 
+-- AUTOPAIRS CONFIG --
+
+local autopairs_ok, autopairs = pcall(require, 'nvim-autopairs')
+
+if autopairs_ok then
+  autopairs.setup({
+    disable_filetype = { 'TelescopePrompt', 'vim' },
+  })
+
+  if cmp_ok then
+    local cmp_autopairs_ok, cmp_autopairs = pcall(require, 'nvim-autopairs.completion.cmp')
+
+    if cmp_autopairs_ok then
+      cmp.event:on('confirm_done', cmp_autopairs.on_confirm_done())
+    end
+  end
+end
+
 -- LSP CONFIG --
 
 -- TypeScript / JavaScript
@@ -160,6 +298,14 @@ vim.lsp.config('ts_ls', {
   capabilities = lsp_capabilities,
   init_options = {
     hostInfo = 'neovim',
+  },
+})
+
+-- ESLint
+vim.lsp.config('eslint', {
+  capabilities = lsp_capabilities,
+  settings = {
+    workingDirectory = { mode = 'auto' },
   },
 })
 
@@ -236,6 +382,32 @@ local function ts_go_to_source_definition()
   end, bufnr)
 end
 
+local function eslint_fix_all()
+  local bufnr = vim.api.nvim_get_current_buf()
+  local client = vim.lsp.get_clients({ bufnr = bufnr, name = 'eslint' })[1]
+
+  if client then
+    client.request_sync('workspace/executeCommand', {
+      command = 'eslint.applyAllFixes',
+      arguments = {
+        {
+          uri = vim.uri_from_bufnr(bufnr),
+          version = vim.lsp.util.buf_versions[bufnr],
+        },
+      },
+    }, 1000, bufnr)
+    return
+  end
+
+  vim.lsp.buf.code_action({
+    apply = true,
+    context = {
+      only = { 'source.fixAll' },
+      diagnostics = vim.diagnostic.get(bufnr),
+    },
+  })
+end
+
 vim.api.nvim_create_autocmd('LspAttach', {
   callback = function(event)
     local opts = { buffer = event.buf, silent = true }
@@ -247,10 +419,23 @@ vim.api.nvim_create_autocmd('LspAttach', {
     vim.keymap.set('n', '<leader>gd', ts_go_to_source_definition, vim.tbl_extend('force', opts, {
       desc = 'Go to TypeScript source definition',
     }))
+
+    vim.keymap.set('n', '<leader>rn', vim.lsp.buf.rename, vim.tbl_extend('force', opts, {
+      desc = 'Rename symbol',
+    }))
+
+    vim.keymap.set('n', '<leader>ca', vim.lsp.buf.code_action, vim.tbl_extend('force', opts, {
+      desc = 'Code actions',
+    }))
+
+    vim.keymap.set('n', '<leader>lf', eslint_fix_all, vim.tbl_extend('force', opts, {
+      desc = 'Fix all lint issues',
+    }))
   end,
 })
 
 vim.lsp.enable('ts_ls')
+vim.lsp.enable('eslint')
 vim.lsp.enable('rust_analyzer')
 vim.lsp.enable('pyright')
 
