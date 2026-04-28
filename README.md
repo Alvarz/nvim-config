@@ -137,6 +137,11 @@ sudo pacman -S ripgrep base-devel
 | `<leader><leader>` | Resume previous Telescope picker |
 | `gd` | Go to LSP definition |
 | `<leader>gd` | Go to TypeScript source definition |
+| `<Ctrl+Space>` | Trigger autocomplete |
+| `<Tab>` | Select next autocomplete item |
+| `<Shift+Tab>` | Select previous autocomplete item |
+| `<Enter>` | Accept selected autocomplete item |
+| `<Ctrl+e>` | Close autocomplete menu |
 
 ## Common Telescope Workflows
 
@@ -161,12 +166,24 @@ Other useful workflows:
 ## Installed Plugins
 
 - **telescope.nvim** - Fuzzy finder for files, grep, buffers
+- **nvim-cmp** - Autocomplete menu
+- **cmp-nvim-lsp** - LSP completion source
+- **cmp-buffer** - Current-buffer completion source
+- **cmp-path** - Filesystem path completion source
 - **nvim-tree.lua** - File tree explorer with git integration
 - **nvim-treesitter** - Syntax highlighting
 - **gitsigns.nvim** - Git status in sign column
 - **vscode.nvim** - VSCode-like color scheme
 - **nvim-lspconfig** - LSP client configuration
 - **conform.nvim** - Format-on-save support
+
+## Autocomplete Sources
+
+Autocomplete uses local, non-AI sources:
+
+- **LSP** - Type-aware completions from `ts_ls`, `rust_analyzer`, and `pyright`.
+- **Buffer** - Words already present in the current file.
+- **Path** - Filesystem paths for imports and path strings.
 
 ## LSP Servers Configured
 

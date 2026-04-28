@@ -19,6 +19,11 @@ Plug 'Mofiqul/vscode.nvim'
 
 Plug 'neovim/nvim-lspconfig'
 
+Plug 'hrsh7th/nvim-cmp'
+Plug 'hrsh7th/cmp-nvim-lsp'
+Plug 'hrsh7th/cmp-buffer'
+Plug 'hrsh7th/cmp-path'
+
 Plug 'stevearc/conform.nvim'
 
 
@@ -100,10 +105,59 @@ vim.keymap.set('n', '<leader>:', telescope_builtin.commands, { desc = 'Find comm
 -- Reopen the previous Telescope picker.
 vim.keymap.set('n', '<leader><leader>', telescope_builtin.resume, { desc = 'Resume Telescope' })
 
+-- COMPLETION CONFIG --
+
+local lsp_capabilities = vim.lsp.protocol.make_client_capabilities()
+local cmp_nvim_lsp_ok, cmp_nvim_lsp = pcall(require, 'cmp_nvim_lsp')
+
+if cmp_nvim_lsp_ok then
+  lsp_capabilities = cmp_nvim_lsp.default_capabilities(lsp_capabilities)
+end
+
+local cmp_ok, cmp = pcall(require, 'cmp')
+
+if cmp_ok then
+  vim.o.completeopt = 'menu,menuone,noinsert'
+
+  cmp.setup({
+    snippet = {
+      expand = function(args)
+        vim.snippet.expand(args.body)
+      end,
+    },
+    mapping = cmp.mapping.preset.insert({
+      ['<C-Space>'] = cmp.mapping.complete(),
+      ['<C-e>'] = cmp.mapping.abort(),
+      ['<CR>'] = cmp.mapping.confirm({ select = false }),
+      ['<Tab>'] = cmp.mapping(function(fallback)
+        if cmp.visible() then
+          cmp.select_next_item()
+        else
+          fallback()
+        end
+      end, { 'i', 's' }),
+      ['<S-Tab>'] = cmp.mapping(function(fallback)
+        if cmp.visible() then
+          cmp.select_prev_item()
+        else
+          fallback()
+        end
+      end, { 'i', 's' }),
+    }),
+    sources = cmp.config.sources({
+      { name = 'nvim_lsp' },
+      { name = 'path' },
+    }, {
+      { name = 'buffer' },
+    }),
+  })
+end
+
 -- LSP CONFIG --
 
 -- TypeScript / JavaScript
 vim.lsp.config('ts_ls', {
+  capabilities = lsp_capabilities,
   init_options = {
     hostInfo = 'neovim',
   },
@@ -111,6 +165,7 @@ vim.lsp.config('ts_ls', {
 
 -- Rust
 vim.lsp.config('rust_analyzer', {
+  capabilities = lsp_capabilities,
   settings = {
     ['rust-analyzer'] = {
       cargo = {
@@ -123,6 +178,7 @@ vim.lsp.config('rust_analyzer', {
 
 -- Python
 vim.lsp.config('pyright', {
+  capabilities = lsp_capabilities,
   settings = {
     python = {
       analysis = {
