@@ -4,7 +4,7 @@ A modern Neovim setup with Telescope, Tree-sitter, LSP support, and a VSCode-lik
 
 ## Requirements
 
-- **Neovim** >= 0.9.0
+- **Neovim** >= 0.11.0
 - **Git**
 - **ripgrep** (for Telescope live_grep)
 - **Build tools** (for Tree-sitter compilation)
@@ -72,26 +72,22 @@ Or from within Neovim:
 
 ### 5. Install LSP Servers
 
-After opening Neovim, run:
-
-```
-:LspInstall ts_ls rust_analyzer pyright
-```
-
-Or install language servers externally:
-
 ```bash
 # TypeScript/JavaScript
 npm install -g typescript typescript-language-server
 
 # Rust
-rustup add rust-analyzer
+rustup component add rust-analyzer rustfmt
 
 # Python
 pip install pyright
 ```
 
-### 6. Install Additional Dependencies
+### 6. Install Formatters
+
+Rust formatting uses `rustfmt` from the Rust toolchain. Node.js formatting uses each repository's local Prettier install and configuration, so run the package install command for the project you are editing first.
+
+### 7. Install Additional Dependencies
 
 #### macOS
 
@@ -120,12 +116,47 @@ sudo pacman -S ripgrep base-devel
 
 | Shortcut | Action |
 |----------|--------|
+| `<Space>` | Leader key |
 | `<leader>e` | Toggle file tree |
 | `<Ctrl+n>` | Toggle file tree (alternative) |
-| `<Ctrl+p>` | Find files |
-| `<Ctrl+f>` | Live grep |
-| `<Ctrl+b>` | List buffers |
-| `<Ctrl+h>` | Help tags |
+| `<leader>ff` | Find project files |
+| `<leader>fg` | Search text across the project |
+| `<leader>fb` | Switch between open buffers |
+| `<leader>fr` | Open recently used files |
+| `<leader>fs` | Search word under cursor |
+| `<leader>fc` | Search inside current file |
+| `<leader>fd` | Browse LSP diagnostics |
+| `<leader>lr` | Browse LSP references |
+| `<leader>li` | Browse LSP implementations |
+| `<leader>ls` | Browse symbols in current file |
+| `<leader>lw` | Search workspace symbols |
+| `<leader>gs` | Browse changed Git files |
+| `<leader>gc` | Browse Git commits |
+| `<leader>fk` | Browse keymaps |
+| `<leader>:` | Browse Vim commands |
+| `<leader><leader>` | Resume previous Telescope picker |
+| `gd` | Go to LSP definition |
+| `<leader>gd` | Go to TypeScript source definition |
+
+## Common Telescope Workflows
+
+The most useful daily mappings are:
+
+- `<leader>ff` - Find a file by name, for example `reward controller`.
+- `<leader>fg` - Search project text, for example `getReward`.
+- `<leader>fs` - Search the word under the cursor across the project.
+- `<leader>lr` - Find LSP references for the symbol under the cursor.
+- `<leader>fd` - Browse LSP diagnostics across the project.
+
+Other useful workflows:
+
+- `<leader>fb` - Switch between files already open in buffers.
+- `<leader>fr` - Reopen recently used files when you do not remember the path.
+- `<leader>li` - Find implementations of an interface method or type.
+- `<leader>ls` - Jump within a large file by function, class, or method name.
+- `<leader>lw` - Find a symbol anywhere in the workspace, for example `RewardsService`.
+- `<leader>gs` - Browse changed Git files and jump into them.
+- `<leader><leader>` - Resume the previous Telescope picker after jumping away.
 
 ## Installed Plugins
 
@@ -135,6 +166,7 @@ sudo pacman -S ripgrep base-devel
 - **gitsigns.nvim** - Git status in sign column
 - **vscode.nvim** - VSCode-like color scheme
 - **nvim-lspconfig** - LSP client configuration
+- **conform.nvim** - Format-on-save support
 
 ## LSP Servers Configured
 
@@ -171,7 +203,7 @@ Or:
 ## Troubleshooting
 
 If plugins don't load, ensure:
-1. Neovim version is >= 0.9.0: `nvim --version`
+1. Neovim version is >= 0.11.0: `nvim --version`
 2. vim-plug is installed: `ls ~/.local/share/nvim/site/autoload/plug.vim`
 3. Run `:PlugInstall` to install plugins
 
