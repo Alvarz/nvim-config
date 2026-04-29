@@ -83,31 +83,83 @@ end
 
 -- TREESITTER CONFIG --
 
-local treesitter_ok, treesitter_configs = pcall(require, 'nvim-treesitter.configs')
+local treesitter_parsers = {
+  'bash',
+  'graphql',
+  'javascript',
+  'json',
+  'lua',
+  'markdown',
+  'markdown_inline',
+  'python',
+  'ron',
+  'rust',
+  'toml',
+  'tsx',
+  'typescript',
+  'vim',
+  'vimdoc',
+  'yaml',
+}
 
-if treesitter_ok then
+local treesitter_filetypes = {
+  'bash',
+  'graphql',
+  'help',
+  'javascript',
+  'javascriptreact',
+  'json',
+  'lua',
+  'markdown',
+  'python',
+  'ron',
+  'rust',
+  'sh',
+  'toml',
+  'typescript',
+  'typescriptreact',
+  'vim',
+  'yaml',
+  'zsh',
+}
+
+pcall(vim.treesitter.language.register, 'bash', { 'sh', 'zsh' })
+pcall(vim.treesitter.language.register, 'tsx', { 'javascriptreact', 'typescriptreact' })
+
+local treesitter_configs_ok, treesitter_configs = pcall(require, 'nvim-treesitter.configs')
+
+if treesitter_configs_ok then
   treesitter_configs.setup({
-    ensure_installed = {
-      'bash',
-      'graphql',
-      'javascript',
-      'json',
-      'lua',
-      'markdown',
-      'markdown_inline',
-      'python',
-      'rust',
-      'toml',
-      'tsx',
-      'typescript',
-      'vim',
-      'vimdoc',
-      'yaml',
-    },
+    ensure_installed = treesitter_parsers,
     auto_install = true,
     highlight = { enable = true },
     indent = { enable = true },
   })
+else
+  local treesitter_ok, treesitter = pcall(require, 'nvim-treesitter')
+
+  if treesitter_ok then
+    treesitter.setup()
+
+    if vim.fn.executable('tree-sitter') == 1 then
+      treesitter.install(treesitter_parsers)
+    end
+
+    vim.api.nvim_create_autocmd('FileType', {
+      pattern = treesitter_filetypes,
+      callback = function(event)
+        local filetype = vim.bo[event.buf].filetype
+        local language = vim.treesitter.language.get_lang(filetype) or filetype
+
+        if not vim.tbl_contains(treesitter_parsers, language) then
+          return
+        end
+
+        pcall(vim.treesitter.start, event.buf, language)
+        vim.bo[event.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+      end,
+    })
+  end
 end
 
 -- COMMENT CONFIG --

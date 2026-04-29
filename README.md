@@ -8,6 +8,7 @@ A modern Neovim setup with Telescope, Tree-sitter, LSP support, and a VSCode-lik
 - **Git**
 - **ripgrep** (for Telescope live_grep)
 - **Build tools** (for Tree-sitter compilation)
+- **tree-sitter CLI** >= 0.26.1 (for current `nvim-treesitter` parser installs)
 
 ## Installation
 
@@ -96,20 +97,20 @@ Rust formatting uses `rustfmt` from the Rust toolchain. Node.js formatting uses 
 brew install ripgrep
 
 # treesitter parsers (optional but recommended)
-brew install gcc
+brew install gcc tree-sitter-cli
 ```
 
 #### Linux
 
 ```bash
 # Debian/Ubuntu
-sudo apt install ripgrep build-essential
+sudo apt install ripgrep build-essential tree-sitter-cli
 
 # Fedora
-sudo dnf install ripgrep make gcc gcc-c++
+sudo dnf install ripgrep make gcc gcc-c++ tree-sitter-cli
 
 # Arch Linux
-sudo pacman -S ripgrep base-devel
+sudo pacman -S ripgrep base-devel tree-sitter-cli
 ```
 
 ## Keybindings
@@ -275,12 +276,12 @@ Projects still use their own local ESLint rules and dependencies. For example, a
 
 ## Treesitter
 
-`nvim-treesitter` is enabled for better syntax highlighting and indentation. Parsers are configured for the languages used most often in this setup, including TypeScript, TSX, JavaScript, Rust, Python, GraphQL, JSON, YAML, Markdown, Lua, Vimscript, TOML, and Bash.
+`nvim-treesitter` is enabled for better syntax highlighting and indentation. Parsers are configured for the languages used most often in this setup, including TypeScript, TSX, JavaScript, Rust, RON, Python, GraphQL, JSON, YAML, Markdown, Lua, Vimscript, TOML, and Bash.
 
-After first install or parser updates, run:
+Configured parsers install automatically when the `tree-sitter` CLI is available. After parser updates, run:
 
 ```vim
-:TSUpdateSync
+:TSUpdate
 ```
 
 ## Comments
@@ -356,16 +357,16 @@ Autocomplete uses local, non-AI sources:
 
 ## Post-Installation
 
-After first launch, compile Tree-sitter parsers:
+After parser updates, refresh installed Tree-sitter parsers:
 
 ```bash
-nvim +TSUpdateSync
+nvim +TSUpdate
 ```
 
 Or from Neovim:
 
 ```
-:TSUpdateSync
+:TSUpdate
 ```
 
 ## Updating Plugins
