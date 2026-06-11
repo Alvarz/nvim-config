@@ -154,6 +154,7 @@ sudo pacman -S ripgrep base-devel tree-sitter-cli
 | `[c` | Jump to previous Git hunk |
 | `<leader>hp` | Preview Git hunk |
 | `<leader>hb` | Blame current line |
+| `<leader>hB` | Toggle inline Git blame |
 | `<leader>hs` | Stage Git hunk or visual selection |
 | `<leader>hr` | Reset Git hunk or visual selection |
 | `<leader>hS` | Stage current buffer |

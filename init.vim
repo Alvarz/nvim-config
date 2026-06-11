@@ -176,6 +176,14 @@ local gitsigns_ok, gitsigns = pcall(require, 'gitsigns')
 
 if gitsigns_ok then
   gitsigns.setup({
+    current_line_blame = true,
+    current_line_blame_opts = {
+      virt_text = true,
+      virt_text_pos = 'eol',
+      delay = 500,
+      ignore_whitespace = false,
+    },
+    current_line_blame_formatter = '<author>, <author_time:%R> - <summary>',
     on_attach = function(bufnr)
       local gs = package.loaded.gitsigns
 
@@ -213,6 +221,7 @@ if gitsigns_ok then
       map('n', '<leader>hb', function()
         gs.blame_line({ full = true })
       end, 'Blame current line')
+      map('n', '<leader>hB', gs.toggle_current_line_blame, 'Toggle inline Git blame')
       map('n', '<leader>ht', gs.toggle_deleted, 'Toggle deleted Git lines')
     end,
   })
