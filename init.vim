@@ -227,7 +227,42 @@ vim.keymap.set('n', '<leader>dH', '<cmd>DiffviewFileHistory<CR>', { desc = 'Proj
 
 -- TELESCOPE CONFIG --
 
+local telescope = require('telescope')
 local telescope_builtin = require('telescope.builtin')
+
+local function telescope_project_search_args()
+  return {
+    '--hidden',
+    '--no-ignore-vcs',
+    '--glob',
+    '!**/.git/**',
+    '--glob',
+    '!**/node_modules/**',
+    '--glob',
+    '!**/dist/**',
+    '--glob',
+    '!**/target/**',
+    '--glob',
+    '!**/coverage/**',
+  }
+end
+
+local telescope_find_command = { 'rg', '--files' }
+vim.list_extend(telescope_find_command, telescope_project_search_args())
+
+telescope.setup({
+  pickers = {
+    find_files = {
+      find_command = telescope_find_command,
+    },
+    live_grep = {
+      additional_args = telescope_project_search_args,
+    },
+    grep_string = {
+      additional_args = telescope_project_search_args,
+    },
+  },
+})
 
 -- Find files in the current project.
 vim.keymap.set('n', '<leader>ff', telescope_builtin.find_files, { desc = 'Find files' })
