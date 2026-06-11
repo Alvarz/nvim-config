@@ -154,6 +154,7 @@ sudo pacman -S ripgrep base-devel tree-sitter-cli
 | `[c` | Jump to previous Git hunk |
 | `<leader>hp` | Preview Git hunk |
 | `<leader>hb` | Blame current line |
+| `<leader>hB` | Toggle inline Git blame |
 | `<leader>hs` | Stage Git hunk or visual selection |
 | `<leader>hr` | Reset Git hunk or visual selection |
 | `<leader>hS` | Stage current buffer |
@@ -198,8 +199,8 @@ Most useful commands by task:
 
 The most useful daily mappings are:
 
-- `<leader>ff` - Find a file by name, for example `reward controller`.
-- `<leader>fg` - Search project text, for example `getReward`.
+- `<leader>ff` - Find a file by name, including dotfiles and ignored project files, while skipping generated dependency folders.
+- `<leader>fg` - Search project text, including dotfiles and ignored project files, while skipping generated dependency folders.
 - `<leader>fs` - Search the word under the cursor across the project.
 - `<leader>lr` - Find LSP references for the symbol under the cursor.
 - `<leader>fd` - Browse LSP diagnostics across the project.

@@ -176,6 +176,14 @@ local gitsigns_ok, gitsigns = pcall(require, 'gitsigns')
 
 if gitsigns_ok then
   gitsigns.setup({
+    current_line_blame = true,
+    current_line_blame_opts = {
+      virt_text = true,
+      virt_text_pos = 'eol',
+      delay = 500,
+      ignore_whitespace = false,
+    },
+    current_line_blame_formatter = '<author>, <author_time:%R> - <summary>',
     on_attach = function(bufnr)
       local gs = package.loaded.gitsigns
 
@@ -213,6 +221,7 @@ if gitsigns_ok then
       map('n', '<leader>hb', function()
         gs.blame_line({ full = true })
       end, 'Blame current line')
+      map('n', '<leader>hB', gs.toggle_current_line_blame, 'Toggle inline Git blame')
       map('n', '<leader>ht', gs.toggle_deleted, 'Toggle deleted Git lines')
     end,
   })
@@ -227,7 +236,42 @@ vim.keymap.set('n', '<leader>dH', '<cmd>DiffviewFileHistory<CR>', { desc = 'Proj
 
 -- TELESCOPE CONFIG --
 
+local telescope = require('telescope')
 local telescope_builtin = require('telescope.builtin')
+
+local function telescope_project_search_args()
+  return {
+    '--hidden',
+    '--no-ignore-vcs',
+    '--glob',
+    '!**/.git/**',
+    '--glob',
+    '!**/node_modules/**',
+    '--glob',
+    '!**/dist/**',
+    '--glob',
+    '!**/target/**',
+    '--glob',
+    '!**/coverage/**',
+  }
+end
+
+local telescope_find_command = { 'rg', '--files' }
+vim.list_extend(telescope_find_command, telescope_project_search_args())
+
+telescope.setup({
+  pickers = {
+    find_files = {
+      find_command = telescope_find_command,
+    },
+    live_grep = {
+      additional_args = telescope_project_search_args,
+    },
+    grep_string = {
+      additional_args = telescope_project_search_args,
+    },
+  },
+})
 
 -- Find files in the current project.
 vim.keymap.set('n', '<leader>ff', telescope_builtin.find_files, { desc = 'Find files' })
